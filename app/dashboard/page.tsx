@@ -13,7 +13,7 @@ import { InventoryChart } from "@/components/dashboard/inventory-chart"
 import {
   getDashboardKPIs,
   getMockActivities,
-  getOrderStatusData,
+  getOrdersOverTimeData,
   getInventoryCategoryData,
 } from "@/lib/mock-data/dashboard"
 
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 export default function DashboardPage() {
   const kpis = getDashboardKPIs()
   const activities = getMockActivities()
-  const orderStatusData = getOrderStatusData()
+  const orderTimeSeriesData = getOrdersOverTimeData()
   const inventoryCategoryData = getInventoryCategoryData()
 
   return (
@@ -87,7 +87,7 @@ export default function DashboardPage() {
 
       {/* Content Grid - Chart and Activity Feed */}
       <div className="grid gap-4 xl:grid-cols-2">
-        <OrderChart data={orderStatusData} />
+        <OrderChart data={orderTimeSeriesData} />
         <ActivityFeed activities={activities} maxItems={8} />
       </div>
 

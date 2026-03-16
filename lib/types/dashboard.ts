@@ -54,3 +54,8 @@ export interface InventoryCategoryData {
   category: string
   quantity: number
 }
+
+export interface OrderTimeSeriesData {
+  date: string
+  orders: number
+}
