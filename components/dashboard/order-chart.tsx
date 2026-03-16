@@ -1,6 +1,6 @@
 "use client"
 
-import { Pie, PieChart, Cell } from "recharts"
+import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 import {
   Card,
@@ -13,42 +13,21 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
   type ChartConfig,
 } from "@/components/ui/chart"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { OrderStatusData } from "@/lib/types/dashboard"
+import type { OrderTimeSeriesData } from "@/lib/types/dashboard"
 
 interface OrderChartProps {
-  data: OrderStatusData[]
+  data: OrderTimeSeriesData[]
   loading?: boolean
   className?: string
 }
 
 const chartConfig = {
-  count: {
+  orders: {
     label: "Orders",
-  },
-  pending: {
-    label: "Pending",
-    color: "hsl(var(--chart-1))",
-  },
-  processing: {
-    label: "Processing",
-    color: "hsl(var(--chart-2))",
-  },
-  shipped: {
-    label: "Shipped",
-    color: "hsl(var(--chart-3))",
-  },
-  delivered: {
-    label: "Delivered",
-    color: "hsl(var(--chart-4))",
-  },
-  cancelled: {
-    label: "Cancelled",
-    color: "hsl(var(--chart-5))",
+    color: "hsl(var(--primary))",
   },
 } satisfies ChartConfig
 
@@ -67,42 +46,47 @@ export function OrderChart({ data, loading = false, className }: OrderChartProps
     )
   }
 
-  const totalOrders = data.reduce((sum, item) => sum + item.count, 0)
+  const totalOrders = data.reduce((sum, item) => sum + item.orders, 0)
+  const dateRange = data.length > 0
+    ? `${data[0].date} - ${data[data.length - 1].date}`
+    : ''
 
   return (
     <Card className={className}>
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg">Order Status Overview</CardTitle>
+        <CardTitle className="text-lg">Orders Over Time</CardTitle>
         <CardDescription className="text-xs">
-          Distribution of {totalOrders} orders across different statuses
+          {totalOrders} orders placed from {dateRange}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[260px] w-full">
-          <PieChart>
+          <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-muted" />
+            <XAxis
+              dataKey="date"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 11 }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(value) => `${value}`}
+            />
             <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent hideLabel />}
+              cursor={{ stroke: "hsl(var(--muted-foreground))", strokeWidth: 1 }}
+              content={<ChartTooltipContent />}
             />
-            <Pie
-              data={data}
-              dataKey="count"
-              nameKey="status"
-              innerRadius={50}
-              strokeWidth={4}
-            >
-              {data.map((entry) => (
-                <Cell
-                  key={entry.status}
-                  fill={chartConfig[entry.status]?.color}
-                />
-              ))}
-            </Pie>
-            <ChartLegend
-              content={<ChartLegendContent nameKey="status" />}
-              className="-translate-y-2 flex-wrap gap-2 [&>*]:basis-1/4 [&>*]:justify-center"
+            <Line
+              type="monotone"
+              dataKey="orders"
+              stroke="var(--color-orders)"
+              strokeWidth={2}
+              dot={{ fill: "var(--color-orders)", r: 4 }}
+              activeDot={{ r: 6 }}
             />
-          </PieChart>
+          </LineChart>
         </ChartContainer>
       </CardContent>
     </Card>

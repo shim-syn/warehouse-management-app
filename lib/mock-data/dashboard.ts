@@ -5,7 +5,8 @@ import type {
   DashboardKPIs,
   OrderStatusData,
   OrderStatus,
-  InventoryCategoryData
+  InventoryCategoryData,
+  OrderTimeSeriesData
 } from '@/lib/types/dashboard'
 
 // Mock Products
@@ -376,4 +377,26 @@ export function getInventoryCategoryData(): InventoryCategoryData[] {
   return Object.entries(categoryTotals)
     .map(([category, quantity]) => ({ category, quantity }))
     .sort((a, b) => b.quantity - a.quantity)
+}
+
+// Get orders over time data for line chart
+export function getOrdersOverTimeData(): OrderTimeSeriesData[] {
+  // Group orders by date
+  const ordersByDate = mockOrders.reduce((acc, order) => {
+    const dateStr = order.createdAt.toISOString().split('T')[0]
+    acc[dateStr] = (acc[dateStr] || 0) + 1
+    return acc
+  }, {} as Record<string, number>)
+
+  // Create array sorted by date
+  return Object.entries(ordersByDate)
+    .map(([date, orders]) => ({
+      date: new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      orders
+    }))
+    .sort((a, b) => {
+      const dateA = new Date(a.date + ', 2026')
+      const dateB = new Date(b.date + ', 2026')
+      return dateA.getTime() - dateB.getTime()
+    })
 }
