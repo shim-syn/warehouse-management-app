@@ -1,6 +1,6 @@
 "use client"
 
-import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Cell } from "recharts"
 
 import {
   Card,
@@ -32,6 +32,19 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function OrderChart({ data, loading = false, className }: OrderChartProps) {
+  // Vibrant color palette cycling through chart colors
+  const colors = [
+    "hsl(var(--chart-1))", // Syngenta Purple
+    "hsl(var(--chart-2))", // Syngenta Green
+    "hsl(var(--chart-3))", // Vibrant Magenta
+    "hsl(var(--chart-4))", // Light Purple
+    "hsl(var(--chart-5))", // Light Green
+  ]
+
+  const getBarColor = (index: number) => {
+    return colors[index % colors.length]
+  }
+
   if (loading) {
     return (
       <Card className={className}>
@@ -60,14 +73,18 @@ export function OrderChart({ data, loading = false, className }: OrderChartProps
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="h-[260px] w-full">
-          <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+        <ChartContainer config={chartConfig} className="h-[280px] w-full">
+          <BarChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 65 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-muted" />
             <XAxis
               dataKey="date"
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11 }}
+              angle={-45}
+              textAnchor="end"
+              height={65}
+              interval={0}
+              tick={{ fontSize: 10 }}
             />
             <YAxis
               tickLine={false}
@@ -75,18 +92,18 @@ export function OrderChart({ data, loading = false, className }: OrderChartProps
               tickFormatter={(value) => `${value}`}
             />
             <ChartTooltip
-              cursor={{ stroke: "hsl(var(--muted-foreground))", strokeWidth: 1 }}
+              cursor={{ fill: "hsl(var(--muted))" }}
               content={<ChartTooltipContent />}
             />
-            <Line
-              type="monotone"
+            <Bar
               dataKey="orders"
-              stroke="var(--color-orders)"
-              strokeWidth={2}
-              dot={{ fill: "var(--color-orders)", r: 4 }}
-              activeDot={{ r: 6 }}
-            />
-          </LineChart>
+              radius={[6, 6, 0, 0]}
+            >
+              {data.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={getBarColor(index)} />
+              ))}
+            </Bar>
+          </BarChart>
         </ChartContainer>
       </CardContent>
     </Card>
