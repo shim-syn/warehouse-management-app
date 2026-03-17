@@ -1,35 +1,30 @@
 "use client"
 
-import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts"
-
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
 import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart"
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { OrderTimeSeriesData } from "@/lib/types/dashboard"
+import { cn } from "@/lib/utils"
 
 interface OrderChartProps {
   data: OrderTimeSeriesData[]
   loading?: boolean
   className?: string
 }
-
-const chartConfig = {
-  orders: {
-    label: "Orders",
-    color: "hsl(var(--primary))",
-  },
-} satisfies ChartConfig
 
 export function OrderChart({ data, loading = false, className }: OrderChartProps) {
   if (loading) {
@@ -40,7 +35,11 @@ export function OrderChart({ data, loading = false, className }: OrderChartProps
           <Skeleton className="h-4 w-64" />
         </CardHeader>
         <CardContent>
-          <Skeleton className="h-[300px] w-full" />
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
         </CardContent>
       </Card>
     )
@@ -60,35 +59,41 @@ export function OrderChart({ data, loading = false, className }: OrderChartProps
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="h-[260px] w-full">
-          <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-muted" />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              tick={{ fontSize: 11 }}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={(value) => `${value}`}
-            />
-            <ChartTooltip
-              cursor={{ stroke: "hsl(var(--muted-foreground))", strokeWidth: 1 }}
-              content={<ChartTooltipContent />}
-            />
-            <Line
-              type="monotone"
-              dataKey="orders"
-              stroke="var(--color-orders)"
-              strokeWidth={2}
-              dot={{ fill: "var(--color-orders)", r: 4 }}
-              activeDot={{ r: 6 }}
-            />
-          </LineChart>
-        </ChartContainer>
+        <div className="rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="text-xs font-medium">Date</TableHead>
+                <TableHead className="text-xs font-medium text-right">Orders</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={2} className="text-center text-muted-foreground">
+                    No orders found
+                  </TableCell>
+                </TableRow>
+              ) : (
+                data.map((item) => (
+                  <TableRow key={item.date} className="hover:bg-muted/50">
+                    <TableCell className="text-sm">{item.date}</TableCell>
+                    <TableCell className={cn(
+                      "text-sm text-right font-medium",
+                      item.orders === 0 && "text-muted-foreground"
+                    )}>
+                      {item.orders}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
+      <CardFooter className="text-xs text-muted-foreground">
+        Showing {data.length} {data.length === 1 ? 'entry' : 'entries'} • Total: {totalOrders} orders
+      </CardFooter>
     </Card>
   )
 }
